@@ -521,7 +521,7 @@
 
             <!-- Clinical Risk -->
             <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Clinical Risk Assessment</h3>
+                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Clinical Risk Assessment (ถ้ามี risk อื่นๆ)</h3>
                 <div class="space-y-2 text-xs">
                     <div class="risk-subgroup risk-high-bg border rounded p-2">
                         <span class="risk-badge font-bold text-red-700 block mb-1">● High Risk</span>
@@ -660,6 +660,16 @@
             </div>
         </div>
 
+        <!-- Part 7: Transfer Risk -->
+        <div class="mt-6 bg-amber-50 border border-amber-300 p-4 rounded-xl print-clean print-tight" id="transferRiskSection">
+            <h2 class="text-base font-bold text-amber-900 border-b border-amber-300 pb-1 mb-2">7. Transfer Risk</h2>
+            <p class="text-xs text-amber-800 mb-2">ความเสี่ยงและข้อควรระวังระหว่างเคลื่อนย้ายที่ประมวลผลจากข้อมูลที่เลือก/กรอก</p>
+            <ol id="transferRiskList" class="list-decimal pl-5 space-y-1 text-xs">
+                <li>ยังไม่พบข้อมูลความเสี่ยงเฉพาะจากรายการที่เลือก โปรดประเมินผู้ป่วยซ้ำก่อนเคลื่อนย้าย</li>
+            </ol>
+            <p class="text-[10px] text-slate-500 mt-2">หมายเหตุ: เป็นระบบช่วยเตือนตามข้อมูลที่กรอก ไม่แทนการประเมินทางคลินิกและดุลยพินิจของทีมรักษา</p>
+        </div>
+
         <!-- Dedicated print report: generated from entered/selected data -->
         <div id="printReport">
             <section class="print-page" id="printPage1">
@@ -685,6 +695,9 @@
 
                 <div class="print-section-title">6. Vital sign pre-transfer</div>
                 <div id="printPreTransferVitals" class="print-pre-vitals"></div>
+
+                <div class="print-section-title">7. Transfer Risk</div>
+                <div id="printTransferRisk" class="print-checklist"></div>
             </section>
 
             <section class="print-page" id="printPage2">
@@ -838,6 +851,66 @@
 
             // 7. Processing Oxygen Calculation
             calculateOxygen();
+
+            // 8. Transfer risk alerts based on selected/entered data
+            updateTransferRisks();
+        }
+
+        function updateTransferRisks() {
+            const risks = [];
+            const checked = id => !!document.getElementById(id)?.checked;
+            const val = id => (document.getElementById(id)?.value || "").trim();
+            const add = (condition, message) => { if (condition) risks.push(message); };
+
+            add(checked('item_ett'), 'มี definitive airway: ตรวจตำแหน่ง/ความแน่นของท่อและความลึกก่อนออกเดินทาง เตรียม Ambu-bag, oxygen และ suction พร้อมใช้งาน และเฝ้าระวังท่อเลื่อนหรืออุดตัน');
+            add(checked('item_airway_obs'), 'เสี่ยงทางเดินหายใจอุดกั้น: เฝ้าระวังเสียง/แรงหายใจและ SpO₂ เตรียมอุปกรณ์เปิดทางเดินหายใจและ suction ให้พร้อม');
+            add(checked('item_vent'), 'ใช้ ventilator/NIV/HFNC: ตรวจ setting, แหล่งจ่ายไฟ/ออกซิเจนและอุปกรณ์สำรองก่อนเคลื่อนย้าย ติดตาม SpO₂ และการหายใจต่อเนื่อง');
+            add(checked('item_icd'), 'มี ICD: ตรวจระบบระบาย/สายและจุดยึดให้มั่นคง จัดตำแหน่งอุปกรณ์ไม่ให้ดึงรั้ง และเฝ้าระวังหอบเหนื่อยหรืออาการทรุดลง');
+            add(checked('item_rr_high') || checked('item_rr_low'), 'อัตราหรือรูปแบบการหายใจผิดปกติ: ประเมินซ้ำก่อนออกเดินทาง ติดตาม RR, SpO₂ และ work of breathing ระหว่างทาง');
+            add(checked('item_mon_sat'), 'เลือก Monitor sat: มีความเสี่ยงต่อการพร่องออกซิเจนระหว่างเคลื่อนย้าย ควรติดตาม SpO₂ ต่อเนื่อง ตรวจความพร้อมของ probe/แบตเตอรี่และเครื่องสำรอง ประเมินการหายใจและเตรียมออกซิเจน/อุปกรณ์ช่วยหายใจให้พร้อมตามสภาพผู้ป่วย');
+            add(checked('item_unstable_vs') || checked('clin_unstable'), 'มีความไม่คงที่ทางไหลเวียนโลหิต/ผู้ป่วยวิกฤต: เฝ้าระวัง ECG, BP, HR และระดับความรู้สึกตัวอย่างต่อเนื่อง เตรียมอุปกรณ์กู้ชีพและแผนรับมือภาวะทรุดลง');
+            add(checked('item_bleeding'), 'มีเลือดออก/สงสัยเลือดออกภายใน: ประเมินเลือดออกและสัญญาณช็อก ตรวจความพร้อมของ IV access และติดตาม BP/HR/ระดับความรู้สึกตัว');
+            add(checked('item_blood'), 'กำลังให้ blood component: ตรวจสอบชนิด/ฉลาก/สายให้เลือดและอัตราตามแผน เฝ้าระวังปฏิกิริยาจากการให้เลือดและสัญญาณชีพ');
+            add(checked('item_ami_high') || checked('item_pacemaker') || checked('item_ekg_unstable'), 'เสี่ยง arrhythmia/ภาวะหัวใจขาดเลือดหรือมี temporary pacemaker: ติดตาม ECG และสัญญาณชีพ เตรียม defibrillator และตรวจความมั่นคงของสาย/อุปกรณ์');
+            add(checked('item_high_alert'), 'ได้รับ high-alert drug: ตรวจสอบชื่อยา ความเข้มข้น อัตราการให้ สายยาและการตั้ง infusion pump โดยผู้รับผิดชอบตามแนวทางหน่วยงาน');
+            add(checked('item_iv_sedative'), 'ได้รับ IV sedative: เฝ้าระวังระดับ sedation, airway, RR และ SpO₂ พร้อมอุปกรณ์ช่วยหายใจ/ออกซิเจน เนื่องจากอาจเกิดกดการหายใจหรือความดันต่ำ');
+            add(checked('item_inotropic'), 'ได้รับ inotropic drug/IV load: ตรวจสอบความต่อเนื่องของ infusion และ vascular access หลีกเลี่ยงการหยุดยาโดยไม่ตั้งใจ และติดตาม BP/HR/ECG อย่างใกล้ชิด');
+            add(checked('item_iv_rate') || checked('item_pump_need'), 'ต้องใช้ infusion/syringe pump: ตรวจสอบอัตราให้ยา/สารน้ำ แบตเตอรี่ สายและตำแหน่ง access ป้องกันการหยุดไหลหรือสายหลุด');
+            add(checked('item_gcs_low') || checked('item_head_high') || checked('item_seizure'), 'มีความเสี่ยงทางระบบประสาท/ชัก/บาดเจ็บศีรษะ: ประเมิน GCS และรูม่านตา ติดตามการเปลี่ยนแปลง ป้องกันการพลัดตก และเตรียมแนวทางจัดการชัก');
+            add(checked('item_gcs_mid') || checked('item_head_low'), 'Disability ระดับ Low Risk: ควรเฝ้าระวังระดับความรู้สึกตัวระหว่างเคลื่อนย้าย ประเมิน GCS ซ้ำตามความเหมาะสม และสังเกตอาการเปลี่ยนแปลง เช่น ซึมลง สับสน หรืออาการทางระบบประสาทเพิ่มขึ้น');
+            add(checked('item_cvc'), 'มี central venous catheter/intraosseous access: ยึดสายให้มั่นคง ตรวจตำแหน่งและความโล่ง ป้องกันการดึงรั้ง/หลุดระหว่างเคลื่อนย้าย');
+            add(checked('item_iabp'), 'ใช้ IABP/ECMO: ต้องมีทีมและบุคลากรตามข้อกำหนดของอุปกรณ์ ตรวจสอบแหล่งพลังงาน สาย/วงจรและแผนฉุกเฉินก่อนออกเดินทาง');
+            add(checked('riker_unarousable') || checked('riker_vsedated') || checked('riker_sedated'), 'ระดับ sedation สูง/ปลุกยาก: ประเมิน airway และการหายใจซ้ำ เฝ้าระวังการกดการหายใจและการเปลี่ยนแปลงระดับรู้สึกตัว');
+            add(checked('riker_very_agitated') || checked('riker_dangerous') || checked('riker_agitated'), 'มี agitation: จัดสิ่งแวดล้อมและการยึดตรึงอย่างปลอดภัยตามแนวทาง ลดสิ่งกระตุ้น เฝ้าระวังการดึงสายและความปลอดภัยของผู้ป่วย/ทีม');
+            add(checked('clin_need_rn'), 'ระบุว่าต้องใช้ RN: จัดบุคลากรพยาบาลตามความเสี่ยงและความจำเป็นในการเฝ้าระวัง/ให้การพยาบาลระหว่างทาง' + (val('reason_rn') ? ' (เหตุผล: ' + val('reason_rn') + ')' : ''));
+            add(checked('clin_need_pn'), 'ระบุว่าต้องใช้ PN: จัดบุคลากรตามแผนการดูแลและขอบเขตหน้าที่' + (val('reason_pn') ? ' (เหตุผล: ' + val('reason_pn') + ')' : ''));
+
+            const bp = val('pre_vs_bp');
+            const spo2 = parseFloat(val('pre_vs_o2sat'));
+            const rr = parseFloat(val('pre_vs_rr'));
+            const hr = parseFloat(val('pre_vs_hr'));
+            const gcs = parseFloat(val('pre_vs_gcs'));
+            if (bp) {
+                const nums = bp.match(/\d+(\.\d+)?/g);
+                if (nums && nums.length >= 2) {
+                    const systolic = Number(nums[0]);
+                    add(systolic < 90 || systolic >= 180, 'ค่า BP ที่กรอกอาจผิดปกติ (SBP ' + systolic + ' mmHg): ตรวจสอบค่าซ้ำและประเมินความคงที่ก่อนเคลื่อนย้าย');
+                }
+            }
+            add(Number.isFinite(spo2) && spo2 < 92, 'O₂ saturation ที่กรอกต่ำกว่า 92%: ตรวจสอบสัญญาณ/อุปกรณ์และประเมินการให้ออกซิเจนตามเป้าหมายที่กำหนดเฉพาะราย');
+            add(Number.isFinite(rr) && (rr < 10 || rr > 30), 'RR ที่กรอกต่ำกว่า 10 หรือมากกว่า 30 ครั้ง/นาที: ประเมินการหายใจและความคงที่ก่อนเคลื่อนย้าย');
+            add(Number.isFinite(hr) && (hr < 50 || hr > 130), 'HR ที่กรอกต่ำกว่า 50 หรือมากกว่า 130 ครั้ง/นาที: ตรวจสอบชีพจร/monitor และประเมินภาวะไหลเวียนโลหิต');
+            add(Number.isFinite(gcs) && gcs < 13, 'GCS ที่กรอกต่ำกว่า 13: ประเมินระดับรู้สึกตัวและการปกป้องทางเดินหายใจ พร้อมเฝ้าระวังการเปลี่ยนแปลงทางระบบประสาท');
+
+            if (!risks.length) risks.push('ยังไม่พบข้อมูลความเสี่ยงเฉพาะจากรายการที่เลือก/ค่าที่กรอก โปรดประเมินผู้ป่วยซ้ำก่อนเคลื่อนย้ายและติดตามสัญญาณชีพตามความเหมาะสม');
+            const list = document.getElementById('transferRiskList');
+            list.innerHTML = '';
+            risks.forEach(risk => {
+                const li = document.createElement('li');
+                li.textContent = risk;
+                list.appendChild(li);
+            });
+            return risks;
         }
 
         function updateEquipmentNeeded() {
@@ -995,6 +1068,7 @@ function collectAssessmentData(eventType="manual") {
     rikerResult: document.getElementById("res_riker")?.innerText || "",
     riskCounts: document.getElementById("res_counts")?.innerText || "",
     equipmentNeeded: document.getElementById("equipment_list")?.innerText || "",
+    transferRisk: (typeof updateTransferRisks === "function" ? updateTransferRisks().join("\n") : ""),
     o2Psi: document.getElementById("o2_psi")?.value || "",
     o2Vol: document.getElementById("o2_vol")?.value || "",
     hfncFlow: document.getElementById("hfnc_flow")?.value || "",
@@ -1136,6 +1210,10 @@ function buildPrintReport() {
   const preVitalsFallback = '<div>ไม่มีข้อมูล</div>';
   document.getElementById("printPreTransferVitals").innerHTML = preVitalsHtml || preVitalsFallback;
   document.getElementById("printPreTransferVitalsPage2").innerHTML = preVitalsHtml || preVitalsFallback;
+
+  const transferRisks = updateTransferRisks();
+  document.getElementById("printTransferRisk").innerHTML = transferRisks
+    .map((risk, i) => `<div class="print-check-item">${i + 1}. ${escPrint(risk)}</div>`).join("");
 }
 
 async function onlinePrint() {

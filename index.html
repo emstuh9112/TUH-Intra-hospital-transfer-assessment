@@ -28,12 +28,15 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 8mm;
+                /* เว้นพื้นที่ท้ายกระดาษด้านล่างสำหรับกรอบ barcode ขนาด 2cm x 4.5cm (20mm x 45mm) ทุกแผ่น */
+                margin: 8mm 8mm 28mm;
             }
-            body {
+            html, body {
                 background: white !important;
                 color: black !important;
                 font-size: 11pt;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             .no-print {
                 display: none !important;
@@ -90,95 +93,154 @@
                 padding: 2px 0 !important;
             }
 
-            /* ===== Dedicated 2-page print report ===== */
-            .max-w-5xl { display: block !important; }
+            /* ===== Dedicated print report with natural page flow ===== */
+            .max-w-5xl {
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                box-shadow: none !important;
+            }
             .max-w-5xl > *:not(#printReport) { display: none !important; }
-            #printReport { display: block !important; }
+            #printReport {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+            }
             .print-page {
                 width: 100%;
-                height: 275mm;
+                height: auto;
+                min-height: 0;
                 box-sizing: border-box;
+                padding-bottom: 2mm !important;
+                position: relative;
+                overflow: visible;
+            }
+            #printPage1 {
                 page-break-after: always;
                 break-after: page;
-                position: relative;
-		overflow: hidden;
             }
-            .print-page:last-child { page-break-after: auto; break-after: auto; }
-            .print-report-title { font-size: 17pt; font-weight: 700; margin-bottom: 2mm; }
-            .print-report-subtitle { font-size: 9pt; color: #444; margin-bottom: 3mm; }
+            #printPage2 {
+                page-break-before: always;
+                break-before: page;
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            /* กรอบสี่เหลี่ยมที่มี barcode ข้างใน ขนาด 2cm x 4.5cm (20mm x 45mm) ที่ท้ายกระดาษทุกแผ่น */
+            .print-barcode-footer {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                position: fixed !important;
+                bottom: 5mm !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: 45mm !important;   /* 4.5 cm */
+                height: 20mm !important;  /* 2 cm */
+                border: 1px solid #000 !important;
+                background: #fff !important;
+                z-index: 99999 !important;
+                margin: 0 !important;
+                padding: 1mm 1.5mm !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                visibility: visible !important;
+            }
+            .print-barcode-footer img {
+                display: block !important;
+                visibility: visible !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                width: auto !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                object-fit: contain !important;
+            }
+
+            .print-report-title { font-size: 16pt; font-weight: 700; margin-bottom: 1.5mm; }
+            .print-report-subtitle { font-size: 8.5pt; color: #444; margin-bottom: 2.5mm; }
             .print-section-title {
-                font-size: 11.5pt; font-weight: 700;
-                border-bottom: 1px solid #555; padding-bottom: 1mm; margin: 3mm 0 1.5mm;
+                font-size: 10.5pt; font-weight: 700;
+                border-bottom: 1px solid #555; padding-bottom: 0.8mm; margin: 2.2mm 0 1.2mm;
             }
             .print-patient-grid {
                 display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr;
-                gap: 1.5mm 4mm; font-size: 9pt;
-                border: 1px solid #aaa; padding: 2.5mm;
+                gap: 1.2mm 3.5mm; font-size: 8.5pt;
+                border: 1px solid #aaa; padding: 2mm;
             }
             .print-field-label { font-weight: 700; }
             .print-checklist {
-                font-size: 8.5pt; columns: 2; column-gap: 7mm;
-                border: 1px solid #bbb; padding: 2.5mm;
+                font-size: 8pt; columns: 2; column-gap: 6mm;
+                border: 1px solid #bbb; padding: 2mm;
             }
-            .print-check-item { break-inside: avoid; margin-bottom: 1mm; white-space: pre-line; }
+            .print-check-item { break-inside: avoid; margin-bottom: 0.8mm; white-space: pre-line; }
             .print-pre-vitals {
                 display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-                gap: 1.5mm; border: 1px solid #999; padding: 2mm; font-size: 8.5pt;
+                gap: 1.5mm; border: 1px solid #999; padding: 1.8mm; font-size: 8pt;
             }
             .print-pre-vitals > div { min-width: 0; overflow-wrap: anywhere; }
             .print-pre-vitals .print-field-label { display: block; }
-            .print-pre-vitals-title { margin-top: 2mm !important; }
+            .print-pre-vitals-title { margin-top: 1.5mm !important; }
             .print-result-grid {
-                display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm;
-                font-size: 8.5pt;
+                display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8mm;
+                font-size: 8pt;
             }
-            .print-result-box { border: 1px solid #999; padding: 2mm; min-height: 12mm; }
-            .print-result-box strong { display:block; font-size: 8pt; margin-bottom: .5mm; }
-            .print-equipment { border: 1px solid #999; padding: 2mm; font-size: 8.5pt; min-height: 9mm; }
+            .print-result-box { border: 1px solid #999; padding: 1.5mm; min-height: 10mm; }
+            .print-result-box strong { display:block; font-size: 7.5pt; margin-bottom: .4mm; }
+            .print-equipment { border: 1px solid #999; padding: 1.8mm; font-size: 8pt; min-height: 7mm; }
             .print-o2-grid {
-                display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 2mm;
-                font-size: 8.5pt;
+                display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1.8mm;
+                font-size: 8pt;
             }
-            .print-o2-box { border: 1px solid #999; padding: 2mm; }
-            .print-o2-box div { margin: .7mm 0; }
+            .print-o2-box { border: 1px solid #999; padding: 1.5mm; }
+            .print-o2-box div { margin: .5mm 0; }
             
-            /* การปรับแต่งหน้าที่ 2 */
-            .print-page2-header { border-bottom: 2px solid #555; padding-bottom: 1.5mm; margin-bottom: 2mm; }
-            .print-page2-header h2 { font-size: 13pt; font-weight: 700; margin: 0 0 1.5mm; }
+            /* การปรับแต่งหน้าที่ 2 (During transfer assessment: fix 1 หน้าสุดท้ายเสมอ) */
+            .print-page2-header { border-bottom: 2px solid #555; padding-bottom: 1.2mm; margin-bottom: 1.5mm; }
+            .print-page2-header h2 { font-size: 12.5pt; font-weight: 700; margin: 0 0 1.2mm; }
             .print-page2-meta {
-                display:grid; grid-template-columns: 2.2fr 1fr 1fr 1.5fr; gap: 1.5mm 4mm;
-                font-size: 8.5pt;
+                display:grid; grid-template-columns: 2.2fr 1fr 1fr 1.5fr; gap: 1.2mm 3.5mm;
+                font-size: 8pt;
             }
-            .vital-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8pt; }
-            .vital-table th, .vital-table td { border:1px solid #555; padding:1mm; vertical-align:top; }
-            .vital-table th { text-align:center; font-weight:700; height:7mm; background-color: #f8fafc; }
+            .vital-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:7.8pt; }
+            .vital-table th, .vital-table td { border:1px solid #555; padding:0.8mm; vertical-align:top; }
+            .vital-table th { text-align:center; font-weight:700; height:6.5mm; background-color: #f8fafc; }
             .vital-table .col-time { width:9%; }
             .vital-table .col-bp { width:10%; }
             .vital-table .col-pr, .vital-table .col-rr, .vital-table .col-spo2 { width:8%; }
             .vital-table .col-gcs { width:7%; }
             .vital-table .col-note { width:50%; }
             
-            /* ปรับความสูงแถวปกติของ Vital Signs ให้ลดลง */
-            .vital-table tbody tr.vs-row { height:9mm; }
-            .vital-table tbody tr.vs-row-dest { height:9mm; background-color: #fafafa; }
-            .vital-table .note-cell { height:117mm; }
+            .vital-table tbody tr.vs-row { height:7.8mm; }
+            .vital-table tbody tr.vs-row-dest { height:8mm; background-color: #fafafa; }
+            .vital-table .note-cell { height:101.6mm; }
             
             .print-sign-container {
                 display: flex;
                 justify-content: space-between;
                 align-items: flex-end;
-                margin-top: 8mm;
-                font-size: 8.5pt;
+                margin-top: 4mm;
+                font-size: 8pt;
+                break-inside: avoid;
+                page-break-inside: avoid;
             }
             .print-sign-box {
                 text-align: center;
                 width: 48%;
             }
-            .print-sign-line { display:inline-block; width:55mm; border-bottom:1px solid #555; margin-left:1mm; }
+            .print-sign-line { display:inline-block; width:52mm; border-bottom:1px solid #555; margin-left:1mm; }
         }
 
-        /* Print report is hidden on screen */
+        /* Print report & barcode footer are hidden on screen */
         #printReport { display:none; }
+        .print-barcode-footer { display:none; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 p-2 md:p-6 min-h-screen">
@@ -284,10 +346,15 @@
                     <div class="space-y-1.5 text-xs">
                         <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_vent" class="chk-high" data-equip="vent">
-                            <label for="item_vent" class="font-medium">On ventilator / NIV / HFNC</label>
+                            <label for="item_vent" class="font-medium">On ventilator / NIV</label>
                             <span class="inline-flex items-center gap-1">
                                 Setting: <input type="text" id="vent_setting" class="border rounded px-1 w-48 h-6 text-xs" placeholder="เช่น SIMV, FiO2 0.5">
                             </span>
+                        </div>
+                        <div class="item-wrapper flex items-center flex-wrap gap-2">
+                            <input type="checkbox" id="item_hfnc" class="chk-high" data-equip="hfnc">
+                            <label for="item_hfnc" class="font-medium">On HFNC</label>
+                            <span class="text-slate-500">ระบุ Flow และ FiO₂ ในส่วน Oxygen Support ด้านล่าง</span>
                         </div>
                         <div class="item-wrapper space-y-1">
                             <div class="flex items-center gap-2">
@@ -672,6 +739,11 @@
 
         <!-- Dedicated print report: generated from entered/selected data -->
         <div id="printReport">
+            <!-- กรอบสี่เหลี่ยมที่มี barcode ข้างใน ขนาด 2cm x 4.5cm ที่ท้ายกระดาษทุกแผ่น (ไม่มีกรอบนอกซ้อน) -->
+            <div class="print-barcode-footer" aria-hidden="true">
+                <img src="data:image/png;base64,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" alt="Barcode I04200">
+            </div>
+
             <section class="print-page" id="printPage1">
                 <div class="print-report-title">แบบประเมินผู้ป่วยก่อนการย้าย (Pre-Transfer Assessment)</div>
                 <div class="print-report-subtitle">รายงานผลการประเมินและการเตรียมความพร้อมก่อนการเคลื่อนย้ายผู้ป่วย</div>
@@ -721,12 +793,12 @@
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-			<tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-			<tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <!-- เพิ่มแถว V/S ปลายทาง -->
                         <tr class="vs-row-dest">
                             <td style="font-weight: bold; text-align: center; vertical-align: middle; background-color: #f1f5f9;">V/S<br>ปลายทาง</td>
@@ -753,7 +825,7 @@
         <div class="mt-8 flex flex-wrap justify-center gap-4 no-print">
             <!-- Save Button -->
             <button type="button" onclick="submitAssessmentData()" id="btnSubmit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2">
-                💾 บันทึกข้อมูลเข้า Google Sheet
+                💾 บันทึกข้อมูล
             </button>
 
             <!-- Print Button -->
@@ -864,7 +936,8 @@
 
             add(checked('item_ett'), 'มี definitive airway: ตรวจตำแหน่ง/ความแน่นของท่อและความลึกก่อนออกเดินทาง เตรียม Ambu-bag, oxygen และ suction พร้อมใช้งาน และเฝ้าระวังท่อเลื่อนหรืออุดตัน');
             add(checked('item_airway_obs'), 'เสี่ยงทางเดินหายใจอุดกั้น: เฝ้าระวังเสียง/แรงหายใจและ SpO₂ เตรียมอุปกรณ์เปิดทางเดินหายใจและ suction ให้พร้อม');
-            add(checked('item_vent'), 'ใช้ ventilator/NIV/HFNC: ตรวจ setting, แหล่งจ่ายไฟ/ออกซิเจนและอุปกรณ์สำรองก่อนเคลื่อนย้าย ติดตาม SpO₂ และการหายใจต่อเนื่อง');
+            add(checked('item_vent'), 'ใช้ ventilator/NIV: ตรวจ mode และ setting, วงจร/จุดต่อ, แหล่งจ่ายไฟและออกซิเจนสำรอง รวมถึง Ambu-bag และ suction ให้พร้อม ติดตาม SpO₂ และการหายใจต่อเนื่อง');
+            add(checked('item_hfnc'), 'ใช้ HFNC: ตรวจ Flow และ FiO₂ ตามแผนการรักษา ความพร้อมของเครื่อง/วงจรและระบบทำความชื้น ตรวจปริมาณออกซิเจนในถังให้เพียงพอตลอดการเดินทางพร้อมสำรอง เตรียม Ambu-bag และอุปกรณ์ช่วยหายใจสำรอง เฝ้าระวัง SpO₂, RR และ work of breathing อย่างต่อเนื่อง หากมีภาวะพร่องออกซิเจนหรือหายใจล้มเหลวให้พร้อมยกระดับการช่วยหายใจตามแผน');
             add(checked('item_icd'), 'มี ICD: ตรวจระบบระบาย/สายและจุดยึดให้มั่นคง จัดตำแหน่งอุปกรณ์ไม่ให้ดึงรั้ง และเฝ้าระวังหอบเหนื่อยหรืออาการทรุดลง');
             add(checked('item_rr_high') || checked('item_rr_low'), 'อัตราหรือรูปแบบการหายใจผิดปกติ: ประเมินซ้ำก่อนออกเดินทาง ติดตาม RR, SpO₂ และ work of breathing ระหว่างทาง');
             add(checked('item_mon_sat'), 'เลือก Monitor sat: มีความเสี่ยงต่อการพร่องออกซิเจนระหว่างเคลื่อนย้าย ควรติดตาม SpO₂ ต่อเนื่อง ตรวจความพร้อมของ probe/แบตเตอรี่และเครื่องสำรอง ประเมินการหายใจและเตรียมออกซิเจน/อุปกรณ์ช่วยหายใจให้พร้อมตามสภาพผู้ป่วย');
@@ -916,7 +989,6 @@
         function updateEquipmentNeeded() {
             const requiredEquipments = new Set();
 
-            // Mapping Rules for Medical Transport Equipment Need
             if (document.getElementById('item_unstable_vs').checked || 
                 document.getElementById('item_ami_high').checked || 
                 document.getElementById('item_pacemaker').checked || 
@@ -952,6 +1024,14 @@
                 requiredEquipments.add('monitor sat');
             }
 
+            if (document.getElementById('item_hfnc').checked) {
+                requiredEquipments.add('Transport HFNC system');
+                requiredEquipments.add('Oxygen tank');
+                requiredEquipments.add('monitor sat');
+                requiredEquipments.add('Ambu-bag');
+                requiredEquipments.add('Suction portable');
+            }
+
             if (document.getElementById('item_ett').checked || document.getElementById('item_airway_obs').checked) {
                 requiredEquipments.add('Ambu-bag');
                 requiredEquipments.add('Oral/Nasal airway');
@@ -959,12 +1039,10 @@
                 requiredEquipments.add('Oxygen tank');
             }
 
-            // High alert drug: เพิ่ม Infusion pump
             if (document.getElementById('item_high_alert').checked) {
                 requiredEquipments.add('Infusion pump');
             }
 
-            // IV sedative drug: ใช้กฎอุปกรณ์ 4 รายการเดิม
             if (document.getElementById('item_iv_sedative').checked) {
                 requiredEquipments.add('Oral/Nasal airway');
                 requiredEquipments.add('Oxygen tank');
@@ -999,18 +1077,15 @@
             const psi = parseFloat(document.getElementById('o2_psi').value) || 0;
             const vol = parseFloat(document.getElementById('o2_vol').value) || 0;
 
-            // Formula: O2 Volume in Liters = ((PSI - 200) * tank capacity) / 14.7
             let availableO2Liters = 0;
             if (psi > 200) {
                 availableO2Liters = ((psi - 200) * vol) / 14.7;
             }
             document.getElementById('o2_available_vol').innerText = availableO2Liters.toFixed(1);
 
-            // Flow Rates
             const hfncFlow = parseFloat(document.getElementById('hfnc_flow').value) || 0;
             const hfncFiO2 = parseFloat(document.getElementById('hfnc_fio2').value) || 0;
             
-            // Calculate HFNC Effective Pure O2 Flow if FiO2 provided, else default flow
             let hfncO2Need = 0;
             if (hfncFlow > 0) {
                 if (hfncFiO2 > 0.21) {
@@ -1024,7 +1099,6 @@
             const totalLpm = hfncO2Need + stdFlow;
             document.getElementById('o2_total_lpm').innerText = totalLpm.toFixed(1);
 
-            // Duration Calculation in Minutes
             let durationMin = 0;
             if (totalLpm > 0 && availableO2Liters > 0) {
                 durationMin = availableO2Liters / totalLpm;
@@ -1033,7 +1107,6 @@
             document.getElementById('o2_duration_result').innerText = Math.floor(durationMin);
         }
 
-        // Helper function for Save to PDF
         function handleExportPDF() {
             alert('คำแนะนำ: ในหน้าต่างการสั่งพิมพ์ ให้เลือก Destination (ปลายทาง) เป็น "Save as PDF" หรือ "บันทึกเป็น PDF" แล้วกด Save ได้เลยครับ');
             window.print();
@@ -1041,80 +1114,6 @@
     </script>
 
 <script>
-/* ===== ONLINE DATA COLLECTION LAYER =====
-   Configure API_URL after deploying the Google Apps Script Web App.
-*/
-const ONLINE_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbwSBNhcoChneshxbVBL3p4ikVwgujtFMq8sYoQyRAE_xX14Qg_9LUIjyJ-IMQdB7HJZ/exec", // e.g. https://script.google.com/macros/s/XXXXXXXX/exec
-  FORM_VERSION: "PTA-Online-v1.0"
-};
-
-function collectAssessmentData(eventType="manual") {
-  const data = {
-    recordId: "PTA-" + Date.now() + "-" + Math.random().toString(36).slice(2,8).toUpperCase(),
-    savedAt: new Date().toISOString(),
-    eventType,
-    formVersion: ONLINE_CONFIG.FORM_VERSION,
-    patientName: document.getElementById("patientName")?.value || "",
-    patientHN: document.getElementById("patientHN")?.value || "",
-    patientAge: document.getElementById("patientAge")?.value || "",
-    assessDateTime: document.getElementById("assessDateTime")?.value || "",
-    fromWard: document.getElementById("fromWard")?.value || "",
-    toWard: document.getElementById("toWard")?.value || "",
-    assessorName: document.getElementById("assessorName")?.value || "",
-    finalEscort: document.getElementById("final_escort")?.innerText || "",
-    clinicalResult: document.getElementById("res_clinical")?.innerText || "",
-    checklistResult: document.getElementById("res_checklist")?.innerText || "",
-    rikerResult: document.getElementById("res_riker")?.innerText || "",
-    riskCounts: document.getElementById("res_counts")?.innerText || "",
-    equipmentNeeded: document.getElementById("equipment_list")?.innerText || "",
-    transferRisk: (typeof updateTransferRisks === "function" ? updateTransferRisks().join("\n") : ""),
-    o2Psi: document.getElementById("o2_psi")?.value || "",
-    o2Vol: document.getElementById("o2_vol")?.value || "",
-    hfncFlow: document.getElementById("hfnc_flow")?.value || "",
-    hfncFio2: document.getElementById("hfnc_fio2")?.value || "",
-    stdO2Flow: document.getElementById("std_o2_flow")?.value || "",
-    o2Available: document.getElementById("o2_available_vol")?.innerText || "",
-    o2TotalLpm: document.getElementById("o2_total_lpm")?.innerText || "",
-    o2DurationMin: document.getElementById("o2_duration_result")?.innerText || ""
-  };
-
-  // Capture every named/identified form control so no assessment choice is lost.
-  document.querySelectorAll("input, select, textarea").forEach((el, i) => {
-    const key = el.id || el.name || ("field_" + i);
-    if (el.type === "checkbox" || el.type === "radio") {
-      data[key] = el.checked ? (el.value || true) : false;
-    } else {
-      data[key] = el.value ?? "";
-    }
-  });
-  return data;
-}
-
-async function saveAssessment(eventType="manual") {
-  const data = collectAssessmentData(eventType);
-  sessionStorage.setItem("PTA_last_record", JSON.stringify(data));
-
-  if (!ONLINE_CONFIG.API_URL) {
-    console.warn("PTA: API_URL ยังไม่ได้ตั้งค่า ข้อมูลถูกเก็บไว้ใน sessionStorage ชั่วคราว");
-    return {ok:false, local:true, data};
-  }
-
-  try {
-    const body = new URLSearchParams({payload: JSON.stringify(data)});
-    const response = await fetch(ONLINE_CONFIG.API_URL, {
-      method: "POST",
-      headers: {"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-      body
-    });
-    return {ok: response.ok, local:false, data};
-  } catch (err) {
-    console.error(err);
-    return {ok:false, local:true, data, error:String(err)};
-  }
-}
-
-// Print is allowed only after the user has pressed Save successfully.
 let assessmentSaved = false;
 
 function escPrint(value) {
@@ -1123,6 +1122,62 @@ function escPrint(value) {
 
 function getInputValue(id) {
   return document.getElementById(id)?.value?.trim() || "";
+}
+
+function fitPage1ToSingleSheet() {
+  const page1 = document.getElementById("printPage1");
+  const report = document.getElementById("printReport");
+  if (!page1 || !report) return;
+
+  // รีเซ็ตขนาดตัวอักษรและระยะห่างก่อนคำนวณ
+  page1.style.fontSize = "";
+  page1.style.lineHeight = "";
+  page1.querySelectorAll(".print-section-title").forEach(el => {
+    el.style.marginTop = "";
+    el.style.marginBottom = "";
+  });
+  page1.querySelectorAll(".print-patient-grid, .print-checklist, .print-pre-vitals, .print-result-grid, .print-equipment, .print-o2-grid").forEach(el => {
+    el.style.padding = "";
+    el.style.gap = "";
+  });
+
+  // เปิดชั่วคราวเพื่อวัดความสูงจริงบน A4 (ความสูงพื้นที่เนื้อหา A4 หลังหัก margin บน 8mm + ล่าง 28mm ≈ 261mm ≈ 986px ที่ 96dpi)
+  const prevDisplay = report.style.display;
+  report.style.display = "block";
+  report.style.position = "absolute";
+  report.style.left = "-9999px";
+  report.style.top = "0";
+  report.style.width = "194mm"; // 210mm - 16mm left/right margin
+
+  const maxContentPx = 965;
+  let currentSizePt = 8.5;
+  let step = 0;
+
+  while (page1.scrollHeight > maxContentPx && step < 14) {
+    step++;
+    currentSizePt = Math.max(6.2, currentSizePt - 0.18);
+    page1.style.fontSize = currentSizePt.toFixed(2) + "pt";
+    page1.style.lineHeight = (1.28 - step * 0.015).toFixed(2);
+
+    page1.querySelectorAll(".print-section-title").forEach(el => {
+      el.style.fontSize = (currentSizePt + 1.4).toFixed(2) + "pt";
+      el.style.marginTop = Math.max(0.8, 2.2 - step * 0.12) + "mm";
+      el.style.marginBottom = Math.max(0.5, 1.2 - step * 0.06) + "mm";
+    });
+
+    page1.querySelectorAll(".print-patient-grid, .print-checklist, .print-pre-vitals, .print-result-grid, .print-equipment, .print-o2-grid").forEach(el => {
+      el.style.fontSize = currentSizePt.toFixed(2) + "pt";
+      el.style.padding = Math.max(1, 2 - step * 0.08) + "mm";
+      el.style.gap = Math.max(0.6, 1.5 - step * 0.07) + "mm";
+    });
+  }
+
+  // คืนค่าสถานะการแสดงผล
+  report.style.display = prevDisplay;
+  report.style.position = "";
+  report.style.left = "";
+  report.style.top = "";
+  report.style.width = "";
 }
 
 function buildPrintReport() {
@@ -1143,7 +1198,6 @@ function buildPrintReport() {
     `<div><span class="print-field-label">${escPrint(label)}:</span> ${escPrint(value)}</div>`
   ).join("");
 
-  // Checklist: keep only checked items and fields that contain a value.
   const items = [];
   document.querySelectorAll("#assessmentForm .item-wrapper").forEach(wrapper => {
     const check = wrapper.querySelector('input[type="checkbox"]:checked, input[type="radio"]:checked');
@@ -1194,7 +1248,6 @@ function buildPrintReport() {
     `<div class="print-o2-box"><strong>${escPrint(label)}</strong><div>${escPrint(value)}</div></div>`
   ).join("");
 
-  // Vital signs pre-transfer: display on both report pages, retaining only entered values.
   const preVitals = [
     ["เวลา", getInputValue("pre_vs_time")],
     ["BT", getInputValue("pre_vs_bt")],
@@ -1214,63 +1267,21 @@ function buildPrintReport() {
   const transferRisks = updateTransferRisks();
   document.getElementById("printTransferRisk").innerHTML = transferRisks
     .map((risk, i) => `<div class="print-check-item">${i + 1}. ${escPrint(risk)}</div>`).join("");
+
+  fitPage1ToSingleSheet();
 }
 
-async function onlinePrint() {
+function onlinePrint() {
   if (!assessmentSaved) {
-    alert("กรุณากดปุ่ม “บันทึกข้อมูลเข้า Google Sheet” ก่อนพิมพ์รายงาน");
+    alert("กรุณากดปุ่ม “บันทึกข้อมูล” ก่อนพิมพ์รายงาน");
     return;
   }
 
-  const printBtn = document.getElementById("btnPrint");
-  if (printBtn && printBtn.disabled) return;
-  const originalText = printBtn ? printBtn.innerText : "";
-
-  try {
-    if (printBtn) {
-      printBtn.disabled = true;
-      printBtn.innerText = "⏳ กำลังสร้าง PDF และเปิดหน้าพิมพ์...";
-    }
-
-    calculateAll();
-    buildPrintReport();
-
-    const saved = JSON.parse(sessionStorage.getItem("PTA_saved_record") || "{}");
-    if (!saved.recordId) {
-      throw new Error("ไม่พบรหัสรายการที่บันทึกไว้ กรุณาบันทึกข้อมูลอีกครั้ง");
-    }
-
-    const reportData = collectAssessmentData("print");
-    reportData.eventType = "print";
-    // ใช้ recordId เดียวกับรายการที่บันทึก เพื่อให้ Apps Script ระบุว่าเป็นรายงานของรายการเดิม
-    reportData.recordId = saved.recordId;
-    reportData.timestamp = new Date().toISOString();
-    reportData.reportHtml = document.getElementById("printReport").innerHTML;
-    reportData.reportCss = extractPrintCss();
-    reportData.pdfFolderId = "1pfCvKd9dGUA7dl0SZdawJjLL63TStNfp";
-
-    // ส่งคำขอสร้าง PDF หนึ่งครั้ง; Apps Script ต้องตั้งให้ eventType=print ไม่บันทึก Sheet ซ้ำ
-    await fetch(ONLINE_CONFIG.API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(reportData)
-    });
-
-    window.print();
-  } catch (error) {
-    console.error("Error sending print report:", error);
-    alert("ส่งคำขอสร้าง PDF ไม่สำเร็จ: " + String(error.message || error) + "\nจะเปิดหน้าพิมพ์ให้ตามปกติ");
-    window.print();
-  } finally {
-    if (printBtn) {
-      printBtn.disabled = false;
-      printBtn.innerText = originalText || "🖨️ พิมพ์รายงาน";
-    }
-  }
+  calculateAll();
+  buildPrintReport();
+  window.print();
 }
 
-// Block browser print shortcut until the data has been saved.
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
     e.preventDefault();
@@ -1279,102 +1290,46 @@ window.addEventListener("keydown", (e) => {
 });
 </script>
 
-
 <script>
-  // ⚠️ นำ Web App URL ที่ได้จากการ Deploy ใน Apps Script มาวางตรงนี้
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwSBNhcoChneshxbVBL3p4ikVwgujtFMq8sYoQyRAE_xX14Qg_9LUIjyJ-IMQdB7HJZ/exec";
+  function lockAssessmentForm() {
+    document.querySelectorAll(
+      '.max-w-5xl input, .max-w-5xl select, .max-w-5xl textarea'
+    ).forEach((field) => {
+      field.disabled = true;
+    });
 
-  function extractPrintCss() {
-    const styleEl = document.querySelector("style");
-    const cssText = styleEl ? styleEl.textContent : "";
-    const start = cssText.indexOf("@media print");
-    if (start < 0) return "";
-    const open = cssText.indexOf("{", start);
-    if (open < 0) return "";
-
-    let depth = 1;
-    let quote = "";
-    let escaped = false;
-    for (let i = open + 1; i < cssText.length; i++) {
-      const ch = cssText[i];
-      if (quote) {
-        if (escaped) escaped = false;
-        else if (ch === "\\") escaped = true;
-        else if (ch === quote) quote = "";
-        continue;
-      }
-      if (ch === "'" || ch === '"') { quote = ch; continue; }
-      if (ch === "{") depth++;
-      else if (ch === "}") {
-        depth--;
-        if (depth === 0) return cssText.slice(open + 1, i);
-      }
+    const saveBtn = document.getElementById("btnSubmit");
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerText = "✓ บันทึกแล้ว (แก้ไขไม่ได้)";
+      saveBtn.className = "bg-slate-400 text-white font-bold py-2.5 px-6 rounded-lg shadow flex items-center gap-2 cursor-not-allowed";
     }
-    return "";
   }
 
-  async function submitAssessmentData() {
+  function submitAssessmentData() {
     if (assessmentSaved) {
-      alert("รายการนี้บันทึกแล้ว ไม่สามารถบันทึกซ้ำได้ หากต้องการพิมพ์รายงานให้กดปุ่ม พิมพ์รายงาน");
+      alert("รายการนี้บันทึกแล้ว ไม่สามารถแก้ไขหรือบันทึกซ้ำได้");
       return;
     }
 
-    const confirmed = window.confirm("เมื่อกดบันทึกข้อมูลแล้ว จะไม่สามารถแก้ไขข้อมูลรายการนี้ได้ ต้องการยืนยันและเริ่มบันทึกข้อมูลหรือไม่?");
+    const confirmed = window.confirm(
+      "เมื่อกดบันทึกแล้ว จะไม่สามารถแก้ไขข้อมูลรายการนี้ได้ ต้องการยืนยันการบันทึกหรือไม่?"
+    );
     if (!confirmed) return;
 
-    const btn = document.getElementById("btnSubmit");
+    calculateAll();
+    buildPrintReport();
+
+    assessmentSaved = true;
+    lockAssessmentForm();
+
     const printBtn = document.getElementById("btnPrint");
-    const originalText = "💾 บันทึกข้อมูลเข้า Google Sheet";
-
-    if (!SCRIPT_URL) {
-      alert("ยังไม่ได้กำหนด URL ของ Google Apps Script");
-      return;
+    if (printBtn) {
+      printBtn.disabled = false;
+      printBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2 cursor-pointer";
     }
 
-    btn.disabled = true;
-    btn.innerText = "⏳ กำลังบันทึกข้อมูล...";
-    if (printBtn) printBtn.disabled = true;
-
-    try {
-      calculateAll();
-      buildPrintReport();
-
-      const data = collectAssessmentData("save");
-      data.eventType = "save";
-      data.recordId = "PTA-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-      data.timestamp = new Date().toISOString();
-      // สำคัญ: ไม่ส่ง reportHtml/reportCss ตอน Save เพื่อไม่ให้สร้าง PDF รอบแรก
-      delete data.reportHtml;
-      delete data.reportCss;
-      delete data.pdfFolderId;
-
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(data)
-      });
-
-      sessionStorage.setItem("PTA_saved_record", JSON.stringify({
-        recordId: data.recordId,
-        savedAt: data.timestamp
-      }));
-      assessmentSaved = true;
-      if (printBtn) {
-        printBtn.disabled = false;
-        printBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2 cursor-pointer";
-      }
-      btn.disabled = true;
-      btn.innerText = "✓ บันทึกข้อมูลแล้ว";
-      alert("ส่งคำขอบันทึกข้อมูลแล้ว กรุณาตรวจสอบ Google Sheet เพื่อยืนยันว่าบันทึกสำเร็จ จากนั้นกดพิมพ์รายงานเพื่อสร้าง PDF");
-    } catch (error) {
-      console.error("Error sending assessment:", error);
-      assessmentSaved = false;
-      if (printBtn) printBtn.disabled = true;
-      alert("ไม่สามารถส่งคำขอได้: " + String(error.message || error));
-      btn.disabled = false;
-      btn.innerText = originalText;
-    }
+    alert("บันทึกข้อมูลเรียบร้อยแล้ว ข้อมูลในแบบประเมินนี้ไม่สามารถแก้ไขได้\nสามารถกด “พิมพ์รายงาน” เพื่อเลือกพิมพ์หรือบันทึกเป็น PDF ลงในเครื่องได้");
   }
 </script>
 </body>

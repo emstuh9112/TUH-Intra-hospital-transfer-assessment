@@ -20,16 +20,16 @@
     </script>
     <style>
         body { font-family: 'Sarabun', sans-serif; }
-        .risk-high-bg { background-color: #fef2f2; border-color: #fca5a5; }
-        .risk-low-bg { background-color: #fff7ed; border-color: #fdba74; }
-        .risk-none-bg { background-color: #f0fdf4; border-color: #86efac; }
-        
+        .risk-high-text { color: #dc2626; font-weight: 600; }   /* แดง: High Risk */
+        .risk-low-text  { color: #ca8a04; font-weight: 500; }   /* เหลือง/อำพัน: Low Risk */
+        .risk-none-text { color: #16a34a; font-weight: 500; }   /* เขียว: No Risk */
+
         /* CSS สำหรับการพิมพ์ (Print Styles) */
         @media print {
             @page {
                 size: A4 portrait;
                 /* เว้นพื้นที่ท้ายกระดาษด้านล่างสำหรับกรอบ barcode ขนาด 2cm x 4.5cm (20mm x 45mm) ทุกแผ่น */
-                margin: 8mm 8mm 28mm;
+                margin: 7mm 8mm 30mm;
             }
             html, body {
                 background: white !important;
@@ -48,7 +48,6 @@
                 padding: 4px !important;
                 margin-bottom: 6px !important;
             }
-            /* ซ่อน input แบบกล่อง แล้วแสดงเป็นข้อความธรรมดา */
             input[type="text"], input[type="number"], select, textarea {
                 border: none !important;
                 border-bottom: 1px solid #666 !important;
@@ -57,31 +56,20 @@
                 padding: 0 !important;
                 box-shadow: none !important;
             }
-            /* ซ่อน Checkbox / Radio ที่ไม่ได้เลือก */
             input[type="checkbox"]:not(:checked),
             input[type="radio"]:not(:checked) {
                 display: none !important;
             }
-            /* ซ่อน Label ของ Checkbox/Radio ที่ไม่ได้เลือก */
             .item-wrapper:has(input[type="checkbox"]:not(:checked)),
             .item-wrapper:has(input[type="radio"]:not(:checked)) {
                 display: none !important;
             }
-            /* ซ่อน Category/Group ที่ไม่มี item ถูกเลือก */
             .category-block:not(:has(input:checked)) {
                 display: none !important;
             }
-            .risk-subgroup:not(:has(input:checked)) {
-                display: none !important;
-            }
-            /* ซ่อนแถบสี/ป้ายชื่อกลุ่มความเสี่ยงเวลากดพิมพ์ */
-            .risk-badge {
-                display: none !important;
-            }
-            .risk-high-bg, .risk-low-bg, .risk-none-bg {
-                background-color: transparent !important;
-                border: none !important;
-                padding: 0 !important;
+            .risk-high-text, .risk-low-text, .risk-none-text {
+                color: #000 !important;
+                font-weight: 400 !important;
             }
             .print-grid-2 {
                 display: grid;
@@ -131,13 +119,13 @@
                 break-after: auto;
             }
 
-            /* กรอบสี่เหลี่ยมที่มี barcode ข้างใน ขนาด 2cm x 4.5cm (20mm x 45mm) ที่ท้ายกระดาษทุกแผ่น */
+            /* กรอบสี่เหลี่ยมที่มี barcode ข้างใน ขนาด 2cm x 4.5cm ชิดท้ายสุดของกระดาษทุกหน้า */
             .print-barcode-footer {
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 position: fixed !important;
-                bottom: 5mm !important;
+                bottom: 4mm !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
                 width: 45mm !important;   /* 4.5 cm */
@@ -146,7 +134,7 @@
                 background: #fff !important;
                 z-index: 99999 !important;
                 margin: 0 !important;
-                padding: 1mm 1.5mm !important;
+                padding: 0.8mm 1.2mm !important;
                 box-sizing: border-box !important;
                 overflow: hidden !important;
                 break-inside: avoid !important;
@@ -156,12 +144,13 @@
             .print-barcode-footer img {
                 display: block !important;
                 visibility: visible !important;
+                width: 42mm !important;
+                height: auto !important;
                 max-width: 100% !important;
                 max-height: 100% !important;
-                width: auto !important;
-                height: auto !important;
                 margin: 0 auto !important;
                 object-fit: contain !important;
+                image-rendering: auto !important;
             }
 
             .print-report-title { font-size: 16pt; font-weight: 700; margin-bottom: 1.5mm; }
@@ -202,7 +191,6 @@
             .print-o2-box { border: 1px solid #999; padding: 1.5mm; }
             .print-o2-box div { margin: .5mm 0; }
             
-            /* การปรับแต่งหน้าที่ 2 (During transfer assessment: fix 1 หน้าสุดท้ายเสมอ) */
             .print-page2-header { border-bottom: 2px solid #555; padding-bottom: 1.2mm; margin-bottom: 1.5mm; }
             .print-page2-header h2 { font-size: 12.5pt; font-weight: 700; margin: 0 0 1.2mm; }
             .print-page2-meta {
@@ -294,323 +282,318 @@
         </div>
 
         <!-- 2. Checklist Items -->
-        <form id="assessmentForm" class="space-y-6">
-            <h2 class="text-base font-bold text-slate-700 border-b pb-1 mb-2">2. รายการประเมินสภาวะผู้ป่วย (Checklist Items)</h2>
+        <form id="assessmentForm" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5 mb-2">
+                <h2 class="text-base font-bold text-slate-700">2. รายการประเมินสภาวะผู้ป่วย (Checklist Items)</h2>
+                <div class="flex items-center gap-3 text-xs bg-slate-50 border border-slate-200 px-3 py-1 rounded-full">
+                    <span class="risk-high-text">● High Risk</span>
+                    <span class="risk-low-text">● Low Risk</span>
+                    <span class="risk-none-text">● No Risk</span>
+                </div>
+            </div>
 
             <!-- Airway & C-spine -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Airway & C-spine</h3>
-                
-                <div class="risk-subgroup risk-high-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-red-700 block mb-1">● High Risk</span>
-                    <div class="space-y-1.5 text-xs">
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Airway & C-spine</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                    <div class="space-y-2">
                         <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_ett" class="chk-high" data-equip="ett">
-                            <label for="item_ett" class="font-medium">Definitive airway (ETT, TT, LMA)</label>
-                            <span class="inline-flex items-center gap-1">
-                                Size: <input type="text" id="ett_size" class="border rounded px-1 w-16 h-6 text-xs">
-                                Depth: <input type="text" id="ett_depth" class="border rounded px-1 w-16 h-6 text-xs">
+                            <label for="item_ett" class="risk-high-text">Definitive airway (ETT, TT, LMA)</label>
+                            <span class="inline-flex items-center gap-1 text-slate-600">
+                                Size: <input type="text" id="ett_size" class="border rounded px-1.5 w-14 h-6 text-xs">
+                                Depth: <input type="text" id="ett_depth" class="border rounded px-1.5 w-14 h-6 text-xs">
                             </span>
                         </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_airway_obs" class="chk-high" data-equip="airway_obs">
-                            <label for="item_airway_obs">Risk of airway obstruction</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-low-bg border rounded p-2">
-                    <span class="risk-badge text-xs font-bold text-orange-700 block mb-1">● Low Risk</span>
-                    <div class="space-y-1.5 text-xs">
                         <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_oral_airway" class="chk-low" data-equip="oral_airway">
-                            <label for="item_oral_airway">Oral airway / Nasal airway</label>
-                            <span class="inline-flex items-center gap-1">
-                                Size: <input type="text" id="airway_size" class="border rounded px-1 w-16 h-6 text-xs">
+                            <label for="item_oral_airway" class="risk-low-text">Oral airway / Nasal airway</label>
+                            <span class="inline-flex items-center gap-1 text-slate-600">
+                                Size: <input type="text" id="airway_size" class="border rounded px-1.5 w-14 h-6 text-xs">
                             </span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_airway_obs" class="chk-high" data-equip="airway_obs">
+                            <label for="item_airway_obs" class="risk-high-text">Risk of airway obstruction</label>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_ccollar" class="chk-low">
-                            <label for="item_ccollar">Cervical collar</label>
+                            <label for="item_ccollar" class="risk-low-text">Cervical collar</label>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Breathing & Oxygenation Support -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Breathing & Oxygenation Support</h3>
-                
-                <div class="risk-subgroup risk-high-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-red-700 block mb-1">● High Risk</span>
-                    <div class="space-y-1.5 text-xs">
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Breathing & Oxygenation Support</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                    <!-- กลุ่ม Oxygen Support เรียงติดกัน -->
+                    <div class="bg-slate-50/70 rounded-md p-2.5 border border-slate-100 space-y-2">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Oxygen / Ventilator Support</div>
                         <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_vent" class="chk-high" data-equip="vent">
-                            <label for="item_vent" class="font-medium">On ventilator / NIV</label>
-                            <span class="inline-flex items-center gap-1">
-                                Setting: <input type="text" id="vent_setting" class="border rounded px-1 w-48 h-6 text-xs" placeholder="เช่น SIMV, FiO2 0.5">
+                            <label for="item_vent" class="risk-high-text">On ventilator / NIV</label>
+                            <span class="inline-flex items-center gap-1 text-slate-600">
+                                Setting: <input type="text" id="vent_setting" class="border rounded px-1.5 w-36 h-6 text-xs bg-white" placeholder="เช่น SIMV, FiO2 0.5">
                             </span>
                         </div>
-                        <div class="item-wrapper flex items-center flex-wrap gap-2">
+                        <div class="item-wrapper flex items-center flex-wrap gap-1.5">
                             <input type="checkbox" id="item_hfnc" class="chk-high" data-equip="hfnc">
-                            <label for="item_hfnc" class="font-medium">On HFNC</label>
-                            <span class="text-slate-500">ระบุ Flow และ FiO₂ ในส่วน Oxygen Support ด้านล่าง</span>
+                            <label for="item_hfnc" class="risk-high-text">On HFNC</label>
+                            <span class="text-slate-500 text-[11px]">(ระบุ Flow/FiO₂ ในส่วน O2 ด้านล่าง)</span>
                         </div>
-                        <div class="item-wrapper space-y-1">
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="item_icd" class="chk-high">
-                                <label for="item_icd" class="font-medium">On ICD</label>
-                            </div>
-                            <div class="pl-6 space-y-1 text-slate-600">
-                                <div>1) Side: <input type="text" class="border rounded px-1 w-20 h-5 text-xs"> Depth: <input type="text" class="border rounded px-1 w-20 h-5 text-xs"></div>
-                                <div>2) Side: <input type="text" class="border rounded px-1 w-20 h-5 text-xs"> Depth: <input type="text" class="border rounded px-1 w-20 h-5 text-xs"></div>
-                            </div>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_rr_high" class="chk-high" data-equip="rr_abnormal">
-                            <label for="item_rr_high">RR &lt; 12 or &gt; 30, irregular</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-low-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-orange-700 block mb-1">● Low Risk</span>
-                    <div class="space-y-1.5 text-xs">
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_rr_low" class="chk-low">
-                            <label for="item_rr_low">RR 24 – 30</label>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
+                        <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_mask_bag" class="chk-low" data-equip="mask_bag">
-                            <label for="item_mask_bag">Mask c bag</label>
-                            <span>Flow: <input type="text" class="border rounded px-1 w-16 h-5 text-xs"> LPM</span>
+                            <label for="item_mask_bag" class="risk-low-text">Mask c bag</label>
+                            <span class="text-slate-600">Flow: <input type="text" class="border rounded px-1.5 w-14 h-6 text-xs bg-white"> LPM</span>
                         </div>
-                        <div class="item-wrapper flex items-center gap-2">
+                        <div class="item-wrapper flex items-center flex-wrap gap-2">
                             <input type="checkbox" id="item_cannula" class="chk-low" data-equip="cannula">
-                            <label for="item_cannula">Cannula</label>
-                            <span>Flow: <input type="text" class="border rounded px-1 w-16 h-5 text-xs"> LPM</span>
+                            <label for="item_cannula" class="risk-low-text">Cannula</label>
+                            <span class="text-slate-600">Flow: <input type="text" class="border rounded px-1.5 w-14 h-6 text-xs bg-white"> LPM</span>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_mon_sat" class="chk-low" data-equip="mon_sat">
-                            <label for="item_mon_sat">Monitor sat</label>
+                            <label for="item_mon_sat" class="risk-low-text">Monitor sat</label>
                         </div>
                     </div>
-                </div>
 
-                <div class="risk-subgroup risk-none-bg border rounded p-2">
-                    <span class="risk-badge text-xs font-bold text-green-700 block mb-1">● No Risk</span>
-                    <div class="item-wrapper flex items-center gap-2 text-xs">
-                        <input type="checkbox" id="item_rr_norisk" class="chk-norisk">
-                        <label for="item_rr_norisk">RR 12 – 24</label>
+                    <!-- กลุ่ม RR และ ICD เรียงติดกัน -->
+                    <div class="bg-slate-50/70 rounded-md p-2.5 border border-slate-100 space-y-2">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Respiratory Rate & Chest Drain</div>
+                        <div class="space-y-1.5 pl-1 border-l-2 border-slate-300">
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_rr_high" class="chk-high" data-equip="rr_abnormal">
+                                <label for="item_rr_high" class="risk-high-text">RR &lt; 12 or &gt; 30, irregular</label>
+                            </div>
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_rr_low" class="chk-low">
+                                <label for="item_rr_low" class="risk-low-text">RR 24 – 30</label>
+                            </div>
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_rr_norisk" class="chk-norisk">
+                                <label for="item_rr_norisk" class="risk-none-text">RR 12 – 24</label>
+                            </div>
+                        </div>
+                        <div class="item-wrapper space-y-1 pt-1">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="item_icd" class="chk-high">
+                                <label for="item_icd" class="risk-high-text">On ICD</label>
+                            </div>
+                            <div class="pl-6 space-y-1 text-slate-600">
+                                <div>1) Side: <input type="text" class="border rounded px-1.5 w-16 h-6 text-xs bg-white"> Depth: <input type="text" class="border rounded px-1.5 w-16 h-6 text-xs bg-white"></div>
+                                <div>2) Side: <input type="text" class="border rounded px-1.5 w-16 h-6 text-xs bg-white"> Depth: <input type="text" class="border rounded px-1.5 w-16 h-6 text-xs bg-white"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Circulation -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Circulation</h3>
-                
-                <div class="risk-subgroup risk-high-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-red-700 block mb-1">● High Risk</span>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs">
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_cvc" class="chk-high">
-                            <label for="item_cvc">Active central venous cath / Intraosseous</label>
-                            <span>Depth: <input type="text" class="border rounded px-1 w-16 h-5 text-xs"></span>
-                        </div>
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Circulation</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                    <!-- กลุ่ม Hemodynamic / Cardiac / Bleeding -->
+                    <div class="bg-slate-50/70 rounded-md p-2.5 border border-slate-100 space-y-2">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Hemodynamics & Cardiac Risk</div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_unstable_vs" class="chk-high" data-equip="cardiac_risk">
-                            <label for="item_unstable_vs">Unstable vital sign (shock, severe arrhythmia)</label>
+                            <label for="item_unstable_vs" class="risk-high-text">Unstable vital sign (shock, severe arrhythmia)</label>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_bleeding" class="chk-high">
-                            <label for="item_bleeding">Active bleeding / Internal bleeding</label>
+                            <input type="checkbox" id="item_stable_deter" class="chk-low">
+                            <label for="item_stable_deter" class="risk-low-text">Stable but risk of deterioration</label>
                         </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_blood" class="chk-high">
-                            <label for="item_blood">Blood component</label>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_ami_high" class="chk-high" data-equip="cardiac_risk">
-                            <label for="item_ami_high">High risk for arrhythmia/AMI in first 48 hr.</label>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_pacemaker" class="chk-high" data-equip="cardiac_risk">
-                            <label for="item_pacemaker">Temporary pacemaker</label>
+                        <div class="space-y-1.5 pl-1 border-l-2 border-slate-300">
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_ami_high" class="chk-high" data-equip="cardiac_risk">
+                                <label for="item_ami_high" class="risk-high-text">High risk for arrhythmia/AMI in first 48 hr.</label>
+                            </div>
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_ami_low" class="chk-low">
+                                <label for="item_ami_low" class="risk-low-text">Low risk for arrhythmia/AMI in after 48 hr.</label>
+                            </div>
+                            <div class="item-wrapper flex items-center gap-2">
+                                <input type="checkbox" id="item_no_arrhythmia" class="chk-norisk">
+                                <label for="item_no_arrhythmia" class="risk-none-text">No risk for arrhythmia</label>
+                            </div>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_ekg_unstable" class="chk-high" data-equip="cardiac_risk">
-                            <label for="item_ekg_unstable">Monitor EKG in unstable patient</label>
-                        </div>
-                        <div class="item-wrapper flex items-center flex-wrap gap-2">
-                            <input type="checkbox" id="item_high_alert" class="chk-high" data-equip="sedative">
-                            <label for="item_high_alert">High alert drug</label>
-                            <textarea id="high_alert_drug_list" rows="2" class="border rounded px-2 py-1 w-full md:w-64 text-xs" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
-                        </div>
-                        <div class="item-wrapper flex items-center flex-wrap gap-2">
-                            <input type="checkbox" id="item_iv_sedative" class="chk-high" data-equip="sedative">
-                            <label for="item_iv_sedative">IV sedative drug</label>
-                            <textarea id="iv_sedative_drug_list" rows="2" class="border rounded px-2 py-1 w-full md:w-64 text-xs" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_inotropic" class="chk-high">
-                            <label for="item_inotropic">Inotropic drugs / IV load</label>
-                            <textarea id="inotropic_drug_list" rows="2" class="border rounded px-2 py-1 w-full md:w-64 text-xs" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-low-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-orange-700 block mb-1">● Low Risk</span>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs">
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_stable_deter" class="chk-low">
-                            <label for="item_stable_deter">Stable but risk of deterioration</label>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_ami_low" class="chk-low">
-                            <label for="item_ami_low">Low risk for arrhythmia/AMI in after 48 hr.</label>
+                            <label for="item_ekg_unstable" class="risk-high-text">Monitor EKG in unstable patient</label>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_ekg_stable" class="chk-low">
-                            <label for="item_ekg_stable">Monitor EKG in stable patient</label>
+                            <label for="item_ekg_stable" class="risk-low-text">Monitor EKG in stable patient</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_pacemaker" class="chk-high" data-equip="cardiac_risk">
+                            <label for="item_pacemaker" class="risk-high-text">Temporary pacemaker</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_bleeding" class="chk-high">
+                            <label for="item_bleeding" class="risk-high-text">Active bleeding / Internal bleeding</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_blood" class="chk-high">
+                            <label for="item_blood" class="risk-high-text">Blood component</label>
+                        </div>
+                    </div>
+
+                    <!-- กลุ่ม Access / Infusion / Medications -->
+                    <div class="bg-slate-50/70 rounded-md p-2.5 border border-slate-100 space-y-2">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Vascular Access, Infusion & Medications</div>
+                        <div class="item-wrapper flex items-center flex-wrap gap-2">
+                            <input type="checkbox" id="item_cvc" class="chk-high">
+                            <label for="item_cvc" class="risk-high-text">Active central venous cath / Intraosseous</label>
+                            <span class="text-slate-600">Depth: <input type="text" class="border rounded px-1.5 w-14 h-6 text-xs bg-white"></span>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_iv_rate" class="chk-low" data-equip="pump">
-                            <label for="item_iv_rate">IV fluid rate &lt; 40 or &gt; 120 ml/hr / ใช้ Syringe pump</label>
+                            <label for="item_iv_rate" class="risk-low-text">IV fluid rate &lt; 40 or &gt; 120 ml/hr / ใช้ Syringe pump</label>
                         </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-none-bg border rounded p-2">
-                    <span class="risk-badge text-xs font-bold text-green-700 block mb-1">● No Risk</span>
-                    <div class="item-wrapper flex items-center gap-2 text-xs">
-                        <input type="checkbox" id="item_no_arrhythmia" class="chk-norisk">
-                        <label for="item_no_arrhythmia">No risk for arrhythmia</label>
+                        <div class="item-wrapper space-y-1">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="item_high_alert" class="chk-high" data-equip="sedative">
+                                <label for="item_high_alert" class="risk-high-text">High alert drug</label>
+                            </div>
+                            <textarea id="high_alert_drug_list" rows="2" class="border rounded px-2 py-1 w-full text-xs bg-white" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
+                        </div>
+                        <div class="item-wrapper space-y-1">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="item_iv_sedative" class="chk-high" data-equip="sedative">
+                                <label for="item_iv_sedative" class="risk-high-text">IV sedative drug</label>
+                            </div>
+                            <textarea id="iv_sedative_drug_list" rows="2" class="border rounded px-2 py-1 w-full text-xs bg-white" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
+                        </div>
+                        <div class="item-wrapper space-y-1">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="item_inotropic" class="chk-high">
+                                <label for="item_inotropic" class="risk-high-text">Inotropic drugs / IV load</label>
+                            </div>
+                            <textarea id="inotropic_drug_list" rows="2" class="border rounded px-2 py-1 w-full text-xs bg-white" placeholder="ระบุรายการยา (พิมพ์ได้หลายบรรทัด)"></textarea>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Disability -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Disability</h3>
-                
-                <div class="risk-subgroup risk-high-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-red-700 block mb-1">● High Risk</span>
-                    <div class="space-y-1.5 text-xs">
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Disability</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                    <div class="space-y-1.5 pl-1 border-l-2 border-slate-300">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">GCS Level</div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_gcs_low" class="chk-high" data-equip="gcs_drop">
-                            <label for="item_gcs_low">GCS &lt; 13 / VPU / Worse than previous status (-2)</label>
+                            <label for="item_gcs_low" class="risk-high-text">GCS &lt; 13 / VPU / Worse than previous status (-2)</label>
                         </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_head_high" class="chk-high" data-equip="head_injury_high">
-                            <label for="item_head_high">Mild head injury (moderate or high risk)</label>
-                        </div>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="item_seizure" class="chk-high" data-equip="seizure_ich">
-                            <label for="item_seizure">Seizure / Intracerebral hemorrhage (ICH)</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-low-bg border rounded p-2 mb-2">
-                    <span class="risk-badge text-xs font-bold text-orange-700 block mb-1">● Low Risk</span>
-                    <div class="space-y-1.5 text-xs">
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_gcs_mid" class="chk-low">
-                            <label for="item_gcs_mid">GCS 13-14</label>
+                            <label for="item_gcs_mid" class="risk-low-text">GCS 13-14</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_gcs_normal" class="chk-norisk">
+                            <label for="item_gcs_normal" class="risk-none-text">GCS = 15 / Same as previous status</label>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 pl-1 border-l-2 border-slate-300">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Neuro / Head Injury</div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_head_high" class="chk-high" data-equip="head_injury_high">
+                            <label for="item_head_high" class="risk-high-text">Mild head injury (moderate or high risk)</label>
                         </div>
                         <div class="item-wrapper flex items-center gap-2">
                             <input type="checkbox" id="item_head_low" class="chk-low">
-                            <label for="item_head_low">Mild head injury (low risk)</label>
+                            <label for="item_head_low" class="risk-low-text">Mild head injury (low risk)</label>
                         </div>
-                    </div>
-                </div>
-
-                <div class="risk-subgroup risk-none-bg border rounded p-2">
-                    <span class="risk-badge text-xs font-bold text-green-700 block mb-1">● No Risk</span>
-                    <div class="item-wrapper flex items-center gap-2 text-xs">
-                        <input type="checkbox" id="item_gcs_normal" class="chk-norisk">
-                        <label for="item_gcs_normal">GCS = 15 / Same as previous status</label>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="checkbox" id="item_seizure" class="chk-high" data-equip="seizure_ich">
+                            <label for="item_seizure" class="risk-high-text">Seizure / Intracerebral hemorrhage (ICH)</label>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Equipment Section -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Equipment Attached</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <div class="risk-subgroup risk-high-bg border rounded p-2">
-                        <span class="risk-badge text-xs font-bold text-red-700 block mb-1">● High Risk</span>
-                        <div class="item-wrapper flex items-center gap-2 text-xs">
-                            <input type="checkbox" id="item_iabp" class="chk-high" data-equip="iabp_ecmo">
-                            <label for="item_iabp">IABP / ECMO (MD required)</label>
-                        </div>
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Equipment Attached</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="item-wrapper flex items-center gap-2">
+                        <input type="checkbox" id="item_iabp" class="chk-high" data-equip="iabp_ecmo">
+                        <label for="item_iabp" class="risk-high-text">IABP / ECMO (MD required)</label>
                     </div>
-                    <div class="risk-subgroup risk-low-bg border rounded p-2">
-                        <span class="risk-badge text-xs font-bold text-orange-700 block mb-1">● Low Risk</span>
-                        <div class="space-y-1 text-xs">
-                            <div class="item-wrapper flex items-center gap-2">
-                                <input type="checkbox" id="item_pump_need" class="chk-low" data-equip="pump">
-                                <label for="item_pump_need">Infusion / Syringe (Need)</label>
-                            </div>
-                            <div class="item-wrapper flex items-center gap-2">
-                                <input type="checkbox" id="item_lsb" class="chk-low">
-                                <label for="item_lsb">Long spinal board</label>
-                            </div>
-                        </div>
+                    <div class="item-wrapper flex items-center gap-2">
+                        <input type="checkbox" id="item_pump_need" class="chk-low" data-equip="pump">
+                        <label for="item_pump_need" class="risk-low-text">Infusion / Syringe (Need)</label>
+                    </div>
+                    <div class="item-wrapper flex items-center gap-2">
+                        <input type="checkbox" id="item_lsb" class="chk-low">
+                        <label for="item_lsb" class="risk-low-text">Long spinal board</label>
                     </div>
                 </div>
             </div>
 
             <!-- Riker Scale -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Riker Sedation-Agitation Scale (เลือก 1 ข้อ)</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                    <div class="risk-subgroup risk-high-bg border rounded p-2 space-y-1">
-                        <span class="risk-badge font-bold text-red-700 block">● High Risk</span>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_unarousable" value="high_1" class="riker-radio"><label for="riker_unarousable"> Unarousable</label></div>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_very_agitated" value="high_2" class="riker-radio"><label for="riker_very_agitated"> Very agitated</label></div>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_dangerous" value="high_3" class="riker-radio"><label for="riker_dangerous"> Dangerous agitation</label></div>
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Riker Sedation-Agitation Scale (เลือก 1 ข้อ)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                    <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Sedation / Calm</div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_unarousable" value="high_1" class="riker-radio">
+                            <label for="riker_unarousable" class="risk-high-text">Unarousable</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_vsedated" value="low_1" class="riker-radio">
+                            <label for="riker_vsedated" class="risk-low-text">Very sedated</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_sedated" value="low_2" class="riker-radio">
+                            <label for="riker_sedated" class="risk-low-text">Sedated</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_calm" value="none" class="riker-radio">
+                            <label for="riker_calm" class="risk-none-text">Calm and cooperative</label>
+                        </div>
                     </div>
-                    <div class="risk-subgroup risk-low-bg border rounded p-2 space-y-1">
-                        <span class="risk-badge font-bold text-orange-700 block">● Low Risk</span>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_vsedated" value="low_1" class="riker-radio"><label for="riker_vsedated"> Very sedated</label></div>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_sedated" value="low_2" class="riker-radio"><label for="riker_sedated"> Sedated</label></div>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_agitated" value="low_3" class="riker-radio"><label for="riker_agitated"> Agitated</label></div>
-                    </div>
-                    <div class="risk-subgroup risk-none-bg border rounded p-2 space-y-1">
-                        <span class="risk-badge font-bold text-green-700 block">● No Risk</span>
-                        <div class="item-wrapper"><input type="radio" name="riker" id="riker_calm" value="none" class="riker-radio"><label for="riker_calm"> Calm and cooperative</label></div>
+                    <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wide">Agitation</div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_agitated" value="low_3" class="riker-radio">
+                            <label for="riker_agitated" class="risk-low-text">Agitated</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_very_agitated" value="high_2" class="riker-radio">
+                            <label for="riker_very_agitated" class="risk-high-text">Very agitated</label>
+                        </div>
+                        <div class="item-wrapper flex items-center gap-2">
+                            <input type="radio" name="riker" id="riker_dangerous" value="high_3" class="riker-radio">
+                            <label for="riker_dangerous" class="risk-high-text">Dangerous agitation</label>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Clinical Risk -->
-            <div class="category-block border rounded-lg p-3 bg-white">
-                <h3 class="font-bold text-slate-800 text-sm mb-2 border-b pb-1">Clinical Risk Assessment (ถ้ามี risk อื่นๆ)</h3>
+            <div class="category-block border rounded-lg p-3.5 bg-white">
+                <h3 class="font-bold text-slate-800 text-sm mb-2.5 border-b pb-1">Clinical Risk Assessment (ถ้ามี risk อื่นๆ)</h3>
                 <div class="space-y-2 text-xs">
-                    <div class="risk-subgroup risk-high-bg border rounded p-2">
-                        <span class="risk-badge font-bold text-red-700 block mb-1">● High Risk</span>
-                        <div class="space-y-1">
-                            <div class="item-wrapper flex items-center gap-2">
-                                <input type="checkbox" id="clin_unstable" class="clin-chk" data-equip="cardiac_risk">
-                                <label for="clin_unstable" class="font-medium">Unstable Patient (Post arrest, STEMI, on IABP/ECMO, thoracotomy etc.)</label>
-                            </div>
-                            <div class="item-wrapper flex items-center gap-2">
-                                <input type="checkbox" id="clin_need_rn" class="clin-chk">
-                                <label for="clin_need_rn">Risk to need RN</label>
-                                <span>ระบุเหตุผล: <input type="text" id="reason_rn" class="border rounded px-1 w-48 h-5 text-xs"></span>
-                            </div>
-                        </div>
+                    <div class="item-wrapper flex items-center gap-2">
+                        <input type="checkbox" id="clin_unstable" class="clin-chk" data-equip="cardiac_risk">
+                        <label for="clin_unstable" class="risk-high-text">Unstable Patient (Post arrest, STEMI, on IABP/ECMO, thoracotomy etc.)</label>
                     </div>
-                    <div class="risk-subgroup risk-low-bg border rounded p-2">
-                        <span class="risk-badge font-bold text-orange-700 block mb-1">● Low Risk</span>
-                        <div class="item-wrapper flex items-center gap-2">
-                            <input type="checkbox" id="clin_need_pn" class="clin-chk">
-                            <label for="clin_need_pn">Risk to need PN</label>
-                            <span>ระบุเหตุผล: <input type="text" id="reason_pn" class="border rounded px-1 w-48 h-5 text-xs"></span>
-                        </div>
+                    <div class="item-wrapper flex items-center flex-wrap gap-2">
+                        <input type="checkbox" id="clin_need_rn" class="clin-chk">
+                        <label for="clin_need_rn" class="risk-high-text">Risk to need RN</label>
+                        <span class="text-slate-600">ระบุเหตุผล: <input type="text" id="reason_rn" class="border rounded px-1.5 w-52 h-6 text-xs"></span>
+                    </div>
+                    <div class="item-wrapper flex items-center flex-wrap gap-2">
+                        <input type="checkbox" id="clin_need_pn" class="clin-chk">
+                        <label for="clin_need_pn" class="risk-low-text">Risk to need PN</label>
+                        <span class="text-slate-600">ระบุเหตุผล: <input type="text" id="reason_pn" class="border rounded px-1.5 w-52 h-6 text-xs"></span>
                     </div>
                 </div>
             </div>
@@ -657,7 +640,6 @@
             <h2 class="text-base font-bold text-emerald-900 border-b border-emerald-200 pb-1 mb-2">5. การคำนวณการใช้ออกซิเจน (Oxygen Calculation)</h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs mb-3">
-                <!-- Tank Data -->
                 <div class="bg-white p-2.5 rounded border border-emerald-200 space-y-2">
                     <h3 class="font-bold text-emerald-800">ข้อมูลถังออกซิเจน (Tank Info)</h3>
                     <div class="flex items-center justify-between gap-2">
@@ -673,11 +655,8 @@
                     </div>
                 </div>
 
-                <!-- Usage Data -->
                 <div class="bg-white p-2.5 rounded border border-emerald-200 space-y-2">
                     <h3 class="font-bold text-emerald-800">ปริมาณ O2 ที่ใช้ (Oxygen Demand)</h3>
-                    
-                    <!-- 1. HFNC -->
                     <div class="border-b pb-1">
                         <span class="font-semibold text-slate-700 block">1) HFNC Mode:</span>
                         <div class="flex gap-2 items-center mt-1">
@@ -685,22 +664,18 @@
                             FiO2: <input type="number" step="0.01" id="hfnc_fio2" class="border rounded px-1 w-16 text-right h-6" placeholder="0.21">
                         </div>
                     </div>
-
-                    <!-- 2. Standard O2 / Vent -->
                     <div>
                         <span class="font-semibold text-slate-700 block">2) Oxygen support / Vent Mode:</span>
                         <div class="flex gap-2 items-center mt-1">
                             Flow / O2 Need: <input type="number" id="std_o2_flow" class="border rounded px-1 w-16 text-right h-6" placeholder="0"> LPM
                         </div>
                     </div>
-
                     <div class="text-right text-emerald-700 font-semibold pt-1 border-t">
                         รวมอัตราใช้ออกซิเจน: <span id="o2_total_lpm">0</span> LPM
                     </div>
                 </div>
             </div>
 
-            <!-- Result Calculation -->
             <div class="bg-emerald-800 text-white p-3 rounded-lg flex justify-between items-center">
                 <div>
                     <span class="text-xs text-emerald-200 block">ระยะเวลาที่สามารถใช้ออกซิเจนได้ทั้งหมด (Total Duration)</span>
@@ -737,11 +712,11 @@
             <p class="text-[10px] text-slate-500 mt-2">หมายเหตุ: เป็นระบบช่วยเตือนตามข้อมูลที่กรอก ไม่แทนการประเมินทางคลินิกและดุลยพินิจของทีมรักษา</p>
         </div>
 
-        <!-- Dedicated print report: generated from entered/selected data -->
+        <!-- Dedicated print report -->
         <div id="printReport">
-            <!-- กรอบสี่เหลี่ยมที่มี barcode ข้างใน ขนาด 2cm x 4.5cm ที่ท้ายกระดาษทุกแผ่น (ไม่มีกรอบนอกซ้อน) -->
-            <div class="print-barcode-footer" aria-hidden="true">
-                <img src="data:image/png;base64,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" alt="Barcode I04200">
+            <!-- กรอบสี่เหลี่ยมที่มี barcode * I 0 4 2 0 0 * ขนาด 2cm x 4.5cm ท้ายกระดาษทุกหน้า -->
+            <div class="print-barcode-footer" aria-hidden="true" id="printBarcodeBox">
+                <img id="printBarcodeImage" src="data:image/webp;base64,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" alt="Barcode I04200" />
             </div>
 
             <section class="print-page" id="printPage1">
@@ -799,7 +774,6 @@
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
                         <tr class="vs-row"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                        <!-- เพิ่มแถว V/S ปลายทาง -->
                         <tr class="vs-row-dest">
                             <td style="font-weight: bold; text-align: center; vertical-align: middle; background-color: #f1f5f9;">V/S<br>ปลายทาง</td>
                             <td></td><td></td><td></td><td></td><td></td>
@@ -811,7 +785,6 @@
                         ผู้ส่งมอบ (ผู้บันทึก) <span class="print-sign-line"></span><br>
                         <span style="font-size: 7.5pt; color: #555;">(....................................................................)</span>
                     </div>
-                    <!-- เพิ่มเจ้าหน้าที่ปลายทางเซ็นต์รับ -->
                     <div class="print-sign-box">
                         เจ้าหน้าที่ปลายทางเซ็นต์รับ <span class="print-sign-line"></span><br>
                         <span style="font-size: 7.5pt; color: #555;">(....................................................................)</span><br>
@@ -823,12 +796,9 @@
 
         <!-- Action Buttons (Save & Print) -->
         <div class="mt-8 flex flex-wrap justify-center gap-4 no-print">
-            <!-- Save Button -->
             <button type="button" onclick="submitAssessmentData()" id="btnSubmit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2">
                 💾 บันทึกข้อมูล
             </button>
-
-            <!-- Print Button -->
             <button type="button" onclick="onlinePrint()" id="btnPrint" disabled class="bg-slate-300 text-slate-500 font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2 cursor-not-allowed">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 002 2v4h2m2 4h6a2 2 0 002-2v-4H9a2 2 0 002 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -836,11 +806,9 @@
                 พิมพ์รายงาน (Print)
             </button>
         </div>
-
     </div>
 
     <script>
-        // Set default Local Time into Datetime picker
         window.addEventListener('DOMContentLoaded', () => {
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -848,13 +816,11 @@
             calculateAll();
         });
 
-        // Listen for changes
         document.querySelectorAll('input, select').forEach(element => {
             element.addEventListener('input', calculateAll);
             element.addEventListener('change', calculateAll);
         });
 
-        // Priority Hierarchy Mapping for Escort Team
         const ESCORT_PRIORITY = {
             'Doctor+RN': 5,
             'RN+PN': 4,
@@ -864,67 +830,39 @@
         };
 
         function calculateAll() {
-            // 1. Calculate Checklist Counts
             const highCount = document.querySelectorAll('.chk-high:checked').length;
             const lowCount = document.querySelectorAll('.chk-low:checked').length;
             document.getElementById('res_counts').innerText = `High: ${highCount} | Low: ${lowCount}`;
 
-            // 2. Logic: Checklist Result
             let checklistResult = 'Porter';
-            if (highCount > 2) {
-                checklistResult = 'RN+PN';
-            } else if (highCount >= 1) {
-                checklistResult = 'RN';
-            } else if (lowCount >= 1) {
-                checklistResult = 'PN';
-            } else {
-                checklistResult = 'Porter';
-            }
+            if (highCount > 2) checklistResult = 'RN+PN';
+            else if (highCount >= 1) checklistResult = 'RN';
+            else if (lowCount >= 1) checklistResult = 'PN';
             document.getElementById('res_checklist').innerText = checklistResult;
 
-            // 3. Logic: Riker Scale
             let rikerResult = 'Porter';
             const selectedRiker = document.querySelector('input[name="riker"]:checked');
             if (selectedRiker) {
                 const val = selectedRiker.value;
-                if (val.startsWith('high')) {
-                    rikerResult = 'RN+PN';
-                } else if (val.startsWith('low')) {
-                    rikerResult = 'RN';
-                } else {
-                    rikerResult = 'Porter';
-                }
+                if (val.startsWith('high')) rikerResult = 'RN+PN';
+                else if (val.startsWith('low')) rikerResult = 'RN';
             }
             document.getElementById('res_riker').innerText = rikerResult;
 
-            // 4. Logic: Clinical Risk
             let clinicalResult = 'Porter';
-            if (document.getElementById('clin_unstable').checked) {
-                clinicalResult = 'Doctor+RN';
-            } else if (document.getElementById('clin_need_rn').checked) {
-                clinicalResult = 'RN';
-            } else if (document.getElementById('clin_need_pn').checked) {
-                clinicalResult = 'PN';
-            }
+            if (document.getElementById('clin_unstable').checked) clinicalResult = 'Doctor+RN';
+            else if (document.getElementById('clin_need_rn').checked) clinicalResult = 'RN';
+            else if (document.getElementById('clin_need_pn').checked) clinicalResult = 'PN';
             document.getElementById('res_clinical').innerText = clinicalResult;
 
-            // 5. Final Escort Comparison
-            const results = [checklistResult, rikerResult, clinicalResult];
             let highestEscort = 'Porter';
-            results.forEach(res => {
-                if (ESCORT_PRIORITY[res] > ESCORT_PRIORITY[highestEscort]) {
-                    highestEscort = res;
-                }
+            [checklistResult, rikerResult, clinicalResult].forEach(res => {
+                if (ESCORT_PRIORITY[res] > ESCORT_PRIORITY[highestEscort]) highestEscort = res;
             });
             document.getElementById('final_escort').innerText = highestEscort;
 
-            // 6. Processing Equipment Needed
             updateEquipmentNeeded();
-
-            // 7. Processing Oxygen Calculation
             calculateOxygen();
-
-            // 8. Transfer risk alerts based on selected/entered data
             updateTransferRisks();
         }
 
@@ -988,79 +926,41 @@
 
         function updateEquipmentNeeded() {
             const requiredEquipments = new Set();
-
-            if (document.getElementById('item_unstable_vs').checked || 
-                document.getElementById('item_ami_high').checked || 
-                document.getElementById('item_pacemaker').checked || 
+            if (document.getElementById('item_unstable_vs').checked ||
+                document.getElementById('item_ami_high').checked ||
+                document.getElementById('item_pacemaker').checked ||
                 document.getElementById('item_ekg_unstable').checked ||
                 document.getElementById('clin_unstable').checked) {
-                requiredEquipments.add('Defibrillator');
-                requiredEquipments.add('cardiac board');
-                requiredEquipments.add('CPR box');
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Oxygen tank');
+                ['Defibrillator', 'cardiac board', 'CPR box', 'Ambu-bag', 'Oxygen tank'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_seizure').checked) {
-                requiredEquipments.add('ยากันชัก/sedative drug');
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Oral/Nasal airway');
-                requiredEquipments.add('Oxygen tank');
-                requiredEquipments.add('Suction portable');
+                ['ยากันชัก/sedative drug', 'Ambu-bag', 'Oral/Nasal airway', 'Oxygen tank', 'Suction portable'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_head_high').checked || document.getElementById('item_gcs_low').checked) {
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Oral/Nasal airway');
-                requiredEquipments.add('Oxygen tank');
-                requiredEquipments.add('Suction portable');
+                ['Ambu-bag', 'Oral/Nasal airway', 'Oxygen tank', 'Suction portable'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_vent').checked) {
-                requiredEquipments.add('Transport ventilator');
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Oxygen tank');
-                requiredEquipments.add('Suction portable');
-                requiredEquipments.add('monitor sat');
+                ['Transport ventilator', 'Ambu-bag', 'Oxygen tank', 'Suction portable', 'monitor sat'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_hfnc').checked) {
-                requiredEquipments.add('Transport HFNC system');
-                requiredEquipments.add('Oxygen tank');
-                requiredEquipments.add('monitor sat');
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Suction portable');
+                ['Transport HFNC system', 'Oxygen tank', 'monitor sat', 'Ambu-bag', 'Suction portable'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_ett').checked || document.getElementById('item_airway_obs').checked) {
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('Oral/Nasal airway');
-                requiredEquipments.add('Suction portable');
-                requiredEquipments.add('Oxygen tank');
+                ['Ambu-bag', 'Oral/Nasal airway', 'Suction portable', 'Oxygen tank'].forEach(x => requiredEquipments.add(x));
             }
-
-            if (document.getElementById('item_high_alert').checked) {
-                requiredEquipments.add('Infusion pump');
-            }
-
+            if (document.getElementById('item_high_alert').checked) requiredEquipments.add('Infusion pump');
             if (document.getElementById('item_iv_sedative').checked) {
-                requiredEquipments.add('Oral/Nasal airway');
-                requiredEquipments.add('Oxygen tank');
-                requiredEquipments.add('Ambu-bag');
-                requiredEquipments.add('monitor sat');
+                ['Oral/Nasal airway', 'Oxygen tank', 'Ambu-bag', 'monitor sat'].forEach(x => requiredEquipments.add(x));
             }
-
             if (document.getElementById('item_mon_sat').checked || document.getElementById('item_cannula').checked || document.getElementById('item_mask_bag').checked) {
                 requiredEquipments.add('monitor sat');
             }
-
             if (document.getElementById('item_cannula').checked || document.getElementById('item_mask_bag').checked) {
                 requiredEquipments.add('Oxygen tank');
             }
 
             const container = document.getElementById('equipment_list');
             container.innerHTML = '';
-
             if (requiredEquipments.size === 0) {
                 container.innerHTML = '<span class="text-slate-500 italic">ไม่มีอุปกรณ์เพิ่มเติมที่จำเป็นพิเศษ</span>';
             } else {
@@ -1076,41 +976,25 @@
         function calculateOxygen() {
             const psi = parseFloat(document.getElementById('o2_psi').value) || 0;
             const vol = parseFloat(document.getElementById('o2_vol').value) || 0;
-
-            let availableO2Liters = 0;
-            if (psi > 200) {
-                availableO2Liters = ((psi - 200) * vol) / 14.7;
-            }
+            let availableO2Liters = psi > 200 ? ((psi - 200) * vol) / 14.7 : 0;
             document.getElementById('o2_available_vol').innerText = availableO2Liters.toFixed(1);
 
             const hfncFlow = parseFloat(document.getElementById('hfnc_flow').value) || 0;
             const hfncFiO2 = parseFloat(document.getElementById('hfnc_fio2').value) || 0;
-            
             let hfncO2Need = 0;
             if (hfncFlow > 0) {
-                if (hfncFiO2 > 0.21) {
-                    hfncO2Need = hfncFlow * ((hfncFiO2 - 0.21) / 0.79);
-                } else {
-                    hfncO2Need = hfncFlow;
-                }
+                hfncO2Need = hfncFiO2 > 0.21 ? hfncFlow * ((hfncFiO2 - 0.21) / 0.79) : hfncFlow;
             }
-
             const stdFlow = parseFloat(document.getElementById('std_o2_flow').value) || 0;
             const totalLpm = hfncO2Need + stdFlow;
             document.getElementById('o2_total_lpm').innerText = totalLpm.toFixed(1);
 
-            let durationMin = 0;
-            if (totalLpm > 0 && availableO2Liters > 0) {
-                durationMin = availableO2Liters / totalLpm;
-            }
-
+            const durationMin = (totalLpm > 0 && availableO2Liters > 0) ? (availableO2Liters / totalLpm) : 0;
             document.getElementById('o2_duration_result').innerText = Math.floor(durationMin);
         }
 
-        function handleExportPDF() {
-            alert('คำแนะนำ: ในหน้าต่างการสั่งพิมพ์ ให้เลือก Destination (ปลายทาง) เป็น "Save as PDF" หรือ "บันทึกเป็น PDF" แล้วกด Save ได้เลยครับ');
-            window.print();
-        }
+        // ใช้ภาพ Barcode ต้นฉบับที่ฝังไว้ใน printBarcodeImage โดยตรง
+
     </script>
 
 <script>
@@ -1129,7 +1013,6 @@ function fitPage1ToSingleSheet() {
   const report = document.getElementById("printReport");
   if (!page1 || !report) return;
 
-  // รีเซ็ตขนาดตัวอักษรและระยะห่างก่อนคำนวณ
   page1.style.fontSize = "";
   page1.style.lineHeight = "";
   page1.querySelectorAll(".print-section-title").forEach(el => {
@@ -1141,21 +1024,21 @@ function fitPage1ToSingleSheet() {
     el.style.gap = "";
   });
 
-  // เปิดชั่วคราวเพื่อวัดความสูงจริงบน A4 (ความสูงพื้นที่เนื้อหา A4 หลังหัก margin บน 8mm + ล่าง 28mm ≈ 261mm ≈ 986px ที่ 96dpi)
   const prevDisplay = report.style.display;
   report.style.display = "block";
   report.style.position = "absolute";
   report.style.left = "-9999px";
   report.style.top = "0";
-  report.style.width = "194mm"; // 210mm - 16mm left/right margin
+  report.style.width = "194mm";
 
-  const maxContentPx = 965;
+  // ลดความสูงสูงสุดลงเพื่อให้ไม่ชนกล่อง barcode ด้านล่าง
+  const maxContentPx = 905;
   let currentSizePt = 8.5;
   let step = 0;
 
-  while (page1.scrollHeight > maxContentPx && step < 14) {
+  while (page1.scrollHeight > maxContentPx && step < 16) {
     step++;
-    currentSizePt = Math.max(6.2, currentSizePt - 0.18);
+    currentSizePt = Math.max(6.0, currentSizePt - 0.18);
     page1.style.fontSize = currentSizePt.toFixed(2) + "pt";
     page1.style.lineHeight = (1.28 - step * 0.015).toFixed(2);
 
@@ -1172,7 +1055,6 @@ function fitPage1ToSingleSheet() {
     });
   }
 
-  // คืนค่าสถานะการแสดงผล
   report.style.display = prevDisplay;
   report.style.position = "";
   report.style.left = "";
@@ -1181,6 +1063,7 @@ function fitPage1ToSingleSheet() {
 }
 
 function buildPrintReport() {
+
   const patientFields = [
     ["ชื่อ-นามสกุล", getInputValue("patientName")],
     ["HN", getInputValue("patientHN")],
@@ -1194,9 +1077,7 @@ function buildPrintReport() {
     `<div><span class="print-field-label">${escPrint(label)}:</span> ${escPrint(value)}</div>`
   ).join("");
   document.getElementById("printPatient").innerHTML = patientHtml || "<div>ไม่มีข้อมูล</div>";
-  document.getElementById("printPatientHeader").innerHTML = patientFields.filter(([,v]) => v).map(([label,value]) =>
-    `<div><span class="print-field-label">${escPrint(label)}:</span> ${escPrint(value)}</div>`
-  ).join("");
+  document.getElementById("printPatientHeader").innerHTML = patientHtml;
 
   const items = [];
   document.querySelectorAll("#assessmentForm .item-wrapper").forEach(wrapper => {
@@ -1229,7 +1110,7 @@ function buildPrintReport() {
   document.getElementById("printResults").innerHTML = resultBoxes.filter(([,v]) => v).map(([label,value]) =>
     `<div class="print-result-box"><strong>${escPrint(label)}</strong>${escPrint(value)}</div>`
   ).join("");
-  document.getElementById("printResults").style.gridTemplateColumns = resultBoxes.filter(([,v]) => v).length > 4 ? "repeat(4, 1fr)" : "repeat(4, 1fr)";
+  document.getElementById("printResults").style.gridTemplateColumns = "repeat(4, 1fr)";
 
   const equipment = document.getElementById("equipment_list")?.innerText?.trim() || "";
   document.getElementById("printEquipment").innerHTML = equipment && !/ไม่มีอุปกรณ์เพิ่มเติม/.test(equipment) ? escPrint(equipment) : "";
@@ -1260,9 +1141,8 @@ function buildPrintReport() {
   const preVitalsHtml = preVitals.filter(([,v]) => v).map(([label,value]) =>
     `<div><span class="print-field-label">${escPrint(label)}</span>${escPrint(value)}</div>`
   ).join("");
-  const preVitalsFallback = '<div>ไม่มีข้อมูล</div>';
-  document.getElementById("printPreTransferVitals").innerHTML = preVitalsHtml || preVitalsFallback;
-  document.getElementById("printPreTransferVitalsPage2").innerHTML = preVitalsHtml || preVitalsFallback;
+  document.getElementById("printPreTransferVitals").innerHTML = preVitalsHtml || '<div>ไม่มีข้อมูล</div>';
+  document.getElementById("printPreTransferVitalsPage2").innerHTML = preVitalsHtml || '<div>ไม่มีข้อมูล</div>';
 
   const transferRisks = updateTransferRisks();
   document.getElementById("printTransferRisk").innerHTML = transferRisks
@@ -1276,7 +1156,6 @@ function onlinePrint() {
     alert("กรุณากดปุ่ม “บันทึกข้อมูล” ก่อนพิมพ์รายงาน");
     return;
   }
-
   calculateAll();
   buildPrintReport();
   window.print();
@@ -1288,49 +1167,38 @@ window.addEventListener("keydown", (e) => {
     onlinePrint();
   }
 });
-</script>
 
-<script>
-  function lockAssessmentForm() {
-    document.querySelectorAll(
-      '.max-w-5xl input, .max-w-5xl select, .max-w-5xl textarea'
-    ).forEach((field) => {
-      field.disabled = true;
-    });
-
-    const saveBtn = document.getElementById("btnSubmit");
-    if (saveBtn) {
-      saveBtn.disabled = true;
-      saveBtn.innerText = "✓ บันทึกแล้ว (แก้ไขไม่ได้)";
-      saveBtn.className = "bg-slate-400 text-white font-bold py-2.5 px-6 rounded-lg shadow flex items-center gap-2 cursor-not-allowed";
-    }
+function lockAssessmentForm() {
+  document.querySelectorAll('.max-w-5xl input, .max-w-5xl select, .max-w-5xl textarea').forEach((field) => {
+    field.disabled = true;
+  });
+  const saveBtn = document.getElementById("btnSubmit");
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.innerText = "✓ บันทึกแล้ว (แก้ไขไม่ได้)";
+    saveBtn.className = "bg-slate-400 text-white font-bold py-2.5 px-6 rounded-lg shadow flex items-center gap-2 cursor-not-allowed";
   }
+}
 
-  function submitAssessmentData() {
-    if (assessmentSaved) {
-      alert("รายการนี้บันทึกแล้ว ไม่สามารถแก้ไขหรือบันทึกซ้ำได้");
-      return;
-    }
-
-    const confirmed = window.confirm(
-      "เมื่อกดบันทึกแล้ว จะไม่สามารถแก้ไขข้อมูลรายการนี้ได้ ต้องการยืนยันการบันทึกหรือไม่?"
-    );
-    if (!confirmed) return;
-
-    calculateAll();
-    buildPrintReport();
-
-    assessmentSaved = true;
-    lockAssessmentForm();
-
-    const printBtn = document.getElementById("btnPrint");
-    if (printBtn) {
-      printBtn.disabled = false;
-      printBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2 cursor-pointer";
-    }
-
-    alert("บันทึกข้อมูลเรียบร้อยแล้ว ข้อมูลในแบบประเมินนี้ไม่สามารถแก้ไขได้\nสามารถกด “พิมพ์รายงาน” เพื่อเลือกพิมพ์หรือบันทึกเป็น PDF ลงในเครื่องได้");
+function submitAssessmentData() {
+  if (assessmentSaved) {
+    alert("รายการนี้บันทึกแล้ว ไม่สามารถแก้ไขหรือบันทึกซ้ำได้");
+    return;
   }
+  if (!window.confirm("เมื่อกดบันทึกแล้ว จะไม่สามารถแก้ไขข้อมูลรายการนี้ได้ ต้องการยืนยันการบันทึกหรือไม่?")) return;
+
+  calculateAll();
+  buildPrintReport();
+  assessmentSaved = true;
+  lockAssessmentForm();
+
+  const printBtn = document.getElementById("btnPrint");
+  if (printBtn) {
+    printBtn.disabled = false;
+    printBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg transition duration-200 flex items-center gap-2 cursor-pointer";
+  }
+  alert("บันทึกข้อมูลเรียบร้อยแล้ว ข้อมูลในแบบประเมินนี้ไม่สามารถแก้ไขได้\nสามารถกด “พิมพ์รายงาน” เพื่อเลือกพิมพ์หรือบันทึกเป็น PDF ลงในเครื่องได้");
+}
 </script>
 </body>
 </html>
